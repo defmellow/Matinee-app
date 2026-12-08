@@ -10,9 +10,9 @@
 > **If macOS says Matinee is "damaged"**, open Terminal and run `xattr -cr /Applications/Matinee.app`, then open it again.
 > Right-click → Open no longer works for this on macOS 15 and later.
 
-> [!NOTE]
-> **Matinee is vibe-coded.** I designed it and made the decisions about what it does and how it looks; the code itself
-> was written with AI.
+> [!AI Use disclaimer]
+> This app was made with mostly AI. Because of this I never commercialise it in anyway. I’ve had design input every step of the way and all decisions are mine.
+> I plan to write the read me soon enough as well
 
 A desktop companion for your Letterboxd account. Reading your Letterboxd export and turns it into a rich film library with ratings from every major site, feelings of films, a map of your films and stats on what you watch.
 
