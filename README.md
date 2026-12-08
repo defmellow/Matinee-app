@@ -10,7 +10,7 @@
 > **If macOS says Matinee is "damaged"**, open Terminal and run `xattr -cr /Applications/Matinee.app`, then open it again.
 > Right-click → Open no longer works for this on macOS 15 and later.
 
-> [!AI Use disclaimer]
+> [!NOTE]
 > This app was made with mostly AI. Because of this I never commercialise it in anyway. I’ve had design input every step of the way and all decisions are mine.
 > I plan to write the read me soon enough as well
 
