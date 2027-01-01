@@ -224,7 +224,7 @@ export function createCore({ dataDir, logsDir = null, appDir = null, fetch = glo
     const { score, parts } = matineeScore(c.ratings);
     const s = {
       key: c.key, slug: c.slug, title: c.title, originalTitle: c.originalTitle, year: c.year,
-      poster: c.poster, runtime: c.runtime, genres: c.genres, countries: c.countries, languages: c.languages,
+      poster: c.poster, runtime: c.runtime, genres: c.genres, countries: c.countries, languages: c.languages, studios: c.studios,
       directors: c.people.director, cast: c.people.cast.slice(0, 8), people: c.people,
       keywords: c.keywords, subjects: c.subjects, awards: c.awards, collection: c.collection, basedOn: c.basedOn,
       ratings: c.ratings, score, scoreParts: parts, ids: c.ids, released: c.released, ausRelease: c.ausRelease, regionRelease: c.regionRelease, kind: c.kind,
@@ -364,7 +364,7 @@ export function createCore({ dataDir, logsDir = null, appDir = null, fetch = glo
     const shown = summaries().filter(s => s.user.watched || s.user.watchlist);
     const keys = shown.map(s => s.key).sort(), watched = new Set(shown.filter(s => s.user.watched).map(s => s.key));
     const stamp = `${keys.join('|')}\n${[...watched].sort().join('|')}\n${feelInputs().stamp}`;
-    const fpOf = what => createHash('sha1').update(`map v13 ${what}\n${stamp}`).digest('hex');
+    const fpOf = what => createHash('sha1').update(`map v14 ${what}\n${stamp}`).digest('hex');
     return { lens, keys, watched, layoutFp: fpOf(lens), featureFp: fpOf('features') };
   };
   const mapSaved = (heldKey, cacheName) => [mapHeld.get(heldKey), store.cache[cacheName]?.value].filter(x => x && x.value); // newest first

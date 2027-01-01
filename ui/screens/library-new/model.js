@@ -48,7 +48,7 @@ export function feelGroups(sections, facets = null) {
 const AUTO = [['award', 'Awards'], ['source', 'Based on'], ['series', 'Series']];
 /**
  * The Library's own filters as chip groups for The film tab, library-wide counts: Your tags, Genres, Decades, Countries,
- * Languages, Awards, Based on, Series. (Length lives on the top bar.) Items: { id, label, count, field, value }.
+ * Languages, Studios, Awards, Based on, Series. (Length lives on the top bar.) Items: { id, label, count, field, value }.
  */
 export function filmGroups(lib) {
   if (!lib) return [];
@@ -61,6 +61,7 @@ export function filmGroups(lib) {
     g('decades', 'Decades', [...(f.decades || [])].sort((a, b) => b.count - a.count || b.yearMin - a.yearMin).map(x => ({ id: 'd:' + x.yearMin, label: x.name, count: x.count, field: 'decade', value: x.yearMin }))),
     g('countries', 'Countries', (f.countries || []).map(x => ({ id: 'c:' + x.name, label: x.name, count: x.count, field: 'countries', value: x.name }))),
     g('languages', 'Languages', (f.languages || []).map(x => ({ id: 'l:' + x.name, label: x.name, count: x.count, field: 'languages', value: x.name }))),
+    g('studios', 'Studios', (f.studios || []).map(x => ({ id: 's:' + x.name, label: x.name, count: x.count, field: 'studios', value: x.name }))),
     ...AUTO.map(([grp, label]) => g(grp, label, (lib.autoTags || []).filter(t => t.group === grp).sort((a, b) => b.count - a.count)
       .map(x => ({ id: 'a:' + x.id, label: x.label, count: x.count, field: 'autoTags', value: x.id })))),
   ];
@@ -86,7 +87,7 @@ export function pickedCounts(q, groups) {
   const c = { [TAB_FEEL]: 0, [TAB_ABOUT]: 0, [TAB_FILM]: 0 };
   for (const id of [...q.feel, ...q.themes, ...q.avoid]) c[where.get(id) || (q.feel.includes(id) ? TAB_FEEL : TAB_ABOUT)]++;
   if (q.feelText.trim()) c[TAB_FEEL]++;
-  c[TAB_FILM] = q.genres.length + q.countries.length + q.languages.length + q.tags.length + (q.decade != null ? 1 : 0)
+  c[TAB_FILM] = q.genres.length + q.countries.length + q.languages.length + (q.studios || []).length + q.tags.length + (q.decade != null ? 1 : 0)
     + q.autoTags.filter(id => !id.startsWith('length:')).length;
   return { ...c, total: c[TAB_FEEL] + c[TAB_ABOUT] + c[TAB_FILM] };
 }

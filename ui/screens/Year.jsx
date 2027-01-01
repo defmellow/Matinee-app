@@ -130,8 +130,8 @@ export default function Year({ param }) {
           </div>
           <div class="year-banner-main">
             <h1 class="year-banner-num num" aria-label={`${d.year} in review`}>
-              {older ? <a class="year-step" href={href('year', older)} title={`Back to ${older}`} aria-label={`Back to ${older}`}><Icon name="chevron" size={22} /></a> : <span class="year-step off" aria-hidden="true" />}
               <span>{d.year}</span>
+              {older ? <a class="year-step" href={href('year', older)} title={`Back to ${older}`} aria-label={`Back to ${older}`}><Icon name="chevron" size={22} /></a> : <span class="year-step off" aria-hidden="true" />}
               {newer ? <a class="year-step next" href={href('year', newer)} title={`On to ${newer}`} aria-label={`On to ${newer}`}><Icon name="chevron" size={22} /></a> : <span class="year-step off" aria-hidden="true" />}
             </h1>
             {!empty && (

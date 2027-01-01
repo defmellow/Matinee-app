@@ -11,6 +11,8 @@ import { NEUTRAL, familyWeights, blendColour, tornPair, FAMILIES } from './feel-
 export { NEUTRAL, familyWeights, blendColour };
 
 export const MAP = {
+  borrow: 0.4,      // how much of its closest films' colour a film with no feelings of its own takes (all of it, after normalising)
+  borrowUntil: 1.5, // own feeling weight at which a film stops borrowing (a few clear feelings is enough to be its own colour)
   perplexity: 25,  // 8 left 39% of each film's 8 closest beyond its 50 nearest dots on a real library, 15 left 36% (20 Nov). 25 with rowsK 40 (21 Nov):
                    // dots that sit near each other are more alike (57% -> 62% of a film's 10 nearest dots are among its 30 closest by feel),
                    // at a small cost to the closest few (36% beyond 50 dots, median rank 18 -> 19); same on seeds 3, 11 and 29. A picked
@@ -184,15 +186,18 @@ export function feelMap({ keys = [], neighbours = new Map(), extra = null, descr
   const ox = (span - (x1 - x0)) / 2, oy = (span - (y1 - y0)) / 2;
   const round = v => Math.round(v * 1e4) / 1e4;
 
-  // colour: a film's own feelings, nudged toward its closest films' so colour drifts across regions
+  // colour: a film's own feelings. Its closest films' fill in only as far as its own are thin (24 Nov: at a flat 40%, neighbours changed
+  // the main colour of 76 of 693 films, e.g. Parasite and The Truman Show went yellow beside comedies); a film with nothing gets theirs.
   const own = keys.map(k => familyWeights(descriptorsOf(k)));
   const nodes = keys.map((key, i) => {
     const top = [...sym[i]].sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const total = Object.values(own[i]).reduce((x, y) => x + y, 0);
+    const borrow = MAP.borrow * Math.max(0, 1 - total / MAP.borrowUntil);
     const w = {};
     for (const f in own[i]) {
       let a = 0;
       for (const [j] of top) a += own[j][f];
-      w[f] = own[i][f] * 0.6 + (top.length ? a / top.length : 0) * 0.4;
+      w[f] = own[i][f] * (1 - borrow) + (top.length ? a / top.length : 0) * borrow;
     }
     // its main colour, for the key's highlight: the family it leans to most, or null when there is nothing to go on (grey)
     let family = null, most = 0.05;

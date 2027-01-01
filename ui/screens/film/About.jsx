@@ -9,17 +9,26 @@ function Fact({ label, children }) {
 }
 
 const TAG_CAP = 12;
+const STUDIO_CAP = 4; // TMDB can list ten or more co-producers: the first few (the main ones) show, the rest behind "more"
 
 export default function About({ film }) {
   const [allTags, setAllTags] = useState(false);
+  const [allStudios, setAllStudios] = useState(false);
   const list = a => (a && a.length ? a.join(', ') : null);
-  // Countries, languages and the series name open the Library filtered by them; studios and sources stay plain text.
+  // Countries, languages, studios and the series name open the Library filtered by them; sources stay plain text.
   const links = (a, mk) => (a && a.length ? a.map((v, i) => <span key={v}>{i > 0 && ', '}<a class="film-link" href={mk(v)} title={`Films in your library: ${v}`}>{v}</a></span>) : null);
+  const studios = film.studios || [];
+  const studioLinks = studios.length ? (
+    <>
+      {links(allStudios ? studios : studios.slice(0, STUDIO_CAP), v => filterHref('studio', v))}
+      {studios.length > STUDIO_CAP && <>{' '}<button type="button" class="film-more-link" aria-expanded={allStudios} onClick={() => setAllStudios(!allStudios)}>{allStudios ? 'fewer' : `and ${studios.length - STUDIO_CAP} more`}</button></>}
+    </>
+  ) : null;
   const quote = v => (/\s/.test(v) ? `"${v}"` : v);
   const col = film.collection && (typeof film.collection === 'string' ? film.collection : film.collection.name);
   const budget = money(film.budget), box = money(film.boxOffice);
   const facts = [
-    ['Countries', links(film.countries, v => filterHref('country', v))], ['Languages', links(film.languages, v => filterHref('language', v))], ['Studios', list(film.studios)],
+    ['Countries', links(film.countries, v => filterHref('country', v))], ['Languages', links(film.languages, v => filterHref('language', v))], [studios.length === 1 ? 'Studio' : 'Studios', studioLinks],
     ['Based on', list(film.basedOn)], ['Part of', col && <a class="film-link" href={filterHref('text', col)} title="Films from this series in your library">{col}</a>], ['Budget', budget], ['Box office', box],
   ].filter(f => f[1]);
   // Countries and languages already have their own linked rows below, so their tags aren't repeated as chips.

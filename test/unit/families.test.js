@@ -54,3 +54,24 @@ test('tornPair: two feelings close in strength give both, a clear leader gives n
   assert.equal(tornPair({}), null);
   assert.equal(tornPair(null), null);
 });
+
+test('familyWeights: a dark film is not warm or funny; satire on a dark film stops counting as funny', () => {
+  const d = (label, score) => ({ label, score });
+  // brutal satire (24 Nov, Fight Club): red wins clearly and yellow is cancelled
+  const dark = familyWeights([d('Brutal', 0.6), d('Angry', 0.3), d('Bleak', 0.3), d('Satirical', 0.6), d('Silly', 0.3)]);
+  assert.ok(dark.red > 1);
+  assert.ok(dark.yellow < 0.15, `yellow ${dark.yellow}`); // only a sliver of the satire is left as funny
+  assert.ok(dark.yellow < 0.1 * dark.red);
+  // satire with nothing dark stays funny, in full
+  assert.equal(familyWeights([d('Satirical', 0.5)]).yellow, 0.5);
+  // the stronger side keeps all of its weight, so a warm romance with a little unease stays yellow (not handed to a third colour)
+  const warm = familyWeights([d('Charming', 1), d('Whimsical', 0.8), d('Tense', 0.4), d('Romantic', 0.9)]);
+  assert.equal(warm.yellow, 1.8);
+  assert.equal(warm.red, 0);
+  assert.ok(warm.yellow > warm.blue);
+  // look words colour only the word: alone they give a film no colour of its own
+  const look = familyWeights([d('Shadowy', 0.8), d('Colourful', 0.8), d('Painterly', 0.8), d('Slow-paced', 0.8)]);
+  assert.equal(Object.values(look).reduce((a, b) => a + b, 0), 0);
+  // "euphoric" is exhilarating: green
+  assert.equal(familyWeights([d('Euphoric', 0.5)]).green, 0.5);
+});

@@ -348,7 +348,7 @@ test('facets merge spellings of a country and ignore blanks and repeats within o
 
 test('facets of nothing', () => {
   for (const input of [[], undefined, [null]]) {
-    assert.deepEqual(facets(input), { genres: [], countries: [], languages: [], decades: [], tags: [], people: [] });
+    assert.deepEqual(facets(input), { genres: [], countries: [], languages: [], studios: [], decades: [], tags: [], people: [] });
   }
 });
 

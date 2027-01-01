@@ -8,6 +8,43 @@ import { Chip } from '../../components/ui.jsx';
 import { filterHref } from '../../components/chip.js';
 
 const SAVED_CAP = 6;
+const SHOWN = 8; // suggestions in the list at once
+
+/** The tag box with your other tags offered underneath (in the app's own list, not the browser's). Arrow keys move,
+ * Enter adds the highlighted tag or what you typed, Escape closes the list. */
+function TagInput({ draft, setDraft, placeholder, suggestions, onFocus, onAdd }) {
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(-1);
+  const q = draft.trim().toLowerCase();
+  const starts = n => (q && n.toLowerCase().startsWith(q) ? 1 : 0); // tags that start with what you typed come first
+  const list = suggestions.filter(n => !q || n.toLowerCase().includes(q))
+    .sort((a, b) => starts(b) - starts(a) || a.localeCompare(b))
+    .slice(0, SHOWN);
+  const show = open && list.length > 0;
+  const pick = n => { onAdd(n); setHi(-1); };
+  const onKeyDown = e => {
+    if (e.key === 'ArrowDown' && list.length) { e.preventDefault(); setOpen(true); setHi(h => (h + 1) % list.length); }
+    else if (e.key === 'ArrowUp' && list.length) { e.preventDefault(); setOpen(true); setHi(h => (h <= 0 ? list.length - 1 : h - 1)); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (show && hi >= 0 && list[hi]) pick(list[hi]); else { onAdd(); setHi(-1); } }
+    else if (e.key === 'Escape' && show) { e.preventDefault(); setOpen(false); }
+  };
+  return (
+    <span class="film-tag-box">
+      <input class="input film-tag-input" value={draft} placeholder={placeholder} aria-label="Add a tag" role="combobox" autocomplete="off"
+        aria-expanded={String(show)} aria-controls="film-tag-list" aria-activedescendant={show && hi >= 0 ? `film-tag-opt-${hi}` : undefined}
+        onFocus={() => { onFocus(); setOpen(true); }} onBlur={() => { setOpen(false); setHi(-1); }}
+        onInput={e => { setDraft(e.currentTarget.value); setOpen(true); setHi(-1); }} onKeyDown={onKeyDown} />
+      {show && (
+        <ul class="film-tag-list" id="film-tag-list" role="listbox" aria-label="Your other tags">
+          {list.map((n, i) => (
+            <li key={n} id={`film-tag-opt-${i}`} role="option" aria-selected={String(i === hi)} data-active={String(i === hi)}
+              onMouseEnter={() => setHi(i)} onMouseDown={e => { e.preventDefault(); pick(n); }}>{n}</li>
+          ))}
+        </ul>
+      )}
+    </span>
+  );
+}
 
 export default function Tags({ film }) {
   const [allSaved, setAllSaved] = useState(false);
@@ -26,8 +63,8 @@ export default function Tags({ film }) {
     setTags(next);
     try { await call('setUserFilm', { key: film.key, tags: next }); } catch { toast("Couldn't save that tag. Try again."); setTags(saved); }
   };
-  const add = () => {
-    const t = draft.trim();
+  const add = (picked) => {
+    const t = (typeof picked === 'string' ? picked : draft).trim();
     setDraft('');
     if (t && !tags.some(x => x.toLowerCase() === t.toLowerCase())) save([...tags, t]);
   };
@@ -49,7 +86,6 @@ export default function Tags({ film }) {
   }, [note]);
   useEffect(() => () => { saveNote(true); }, []);
   const suggestions = (lib?.tags || []).map(t => t.name).filter(n => !tags.includes(n));
-  const listId = 'film-tag-suggestions';
 
   if (!editable) { // watched films: show what came from Letterboxd, read-only
     if (!saved.length && !savedNote) return null;
@@ -73,11 +109,8 @@ export default function Tags({ film }) {
             <button type="button" class="icon-btn" onClick={() => save(tags.filter(x => x !== t))} aria-label={`Remove tag ${t}`} title="Remove this tag"><Icon name="close" size={12} /></button>
           </span>
         ))}
-        <input class="input film-tag-input" list={listId} onFocus={() => setWantLib(true)} value={draft} placeholder={tags.length ? 'Add a tag' : 'Add your first tag'} aria-label="Add a tag"
-          onInput={e => setDraft(e.currentTarget.value)}
-          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
-          onChange={e => { if (suggestions.includes(e.currentTarget.value)) add(); }} />
-        <datalist id={listId}>{suggestions.map(n => <option key={n} value={n} />)}</datalist>
+        <TagInput draft={draft} setDraft={setDraft} placeholder={tags.length ? 'Add a tag' : 'Add your first tag'}
+          suggestions={suggestions} onFocus={() => setWantLib(true)} onAdd={add} />
       </div>
       {tags.length === 0 && <p class="faint film-hint">Letterboxd can't tag watchlist films, so do it here: “with mum”, “cinema only”, “when I'm up for something heavy”. Press Enter to add one.</p>}
       <label class="film-note">

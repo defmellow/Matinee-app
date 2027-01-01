@@ -6,7 +6,7 @@ import { LISTS_ARCHIVED } from '../../archive.js';
 
 export const DEFAULT_QUERY = {
   text: '', status: 'all', sort: null, dir: null,
-  genres: [], countries: [], languages: [], tags: [], autoTags: [],
+  genres: [], countries: [], languages: [], studios: [], tags: [], autoTags: [],
   decade: null, // decade start year, e.g. 1980
   ratingMin: null, ratingMax: null, // your rating, 1–10 half-star scale
   runtimeMax: null, scoreMin: null,
@@ -54,12 +54,12 @@ export const normalise = q => {
 
 /**
  * A Library link's filter as a stored query, or null when the text isn't one. Forms: tag:<name>, auto:<id>, genre:<name>,
- * country:<name>, language:<name>, decade:<1980>, status:<watched|watchlist|listed|liked|unrated>, q:<search text>,
+ * country:<name>, language:<name>, studio:<name>, decade:<1980>, status:<watched|watchlist|listed|liked|unrated>, q:<search text>,
  * rating:<8> or rating:<7-8> (your rating on the 1–10 half-star scale, the same as ratingMin/ratingMax),
  * runtime:<91-120>, runtime:<-90> or runtime:<151-> (minutes, either end open; runtimeMin is the merged Library's field).
  */
 export function queryFromParam(param) {
-  const m = /^(tag|auto|genre|country|language|decade|status|rating|runtime|q):([\s\S]+)$/.exec(param || '');
+  const m = /^(tag|auto|genre|country|language|studio|decade|status|rating|runtime|q):([\s\S]+)$/.exec(param || '');
   if (!m) return null;
   const [, kind, value] = m;
   const base = { ...normalise(null), status: 'all' };
@@ -69,6 +69,7 @@ export function queryFromParam(param) {
     case 'genre': return { ...base, genres: [value] };
     case 'country': return { ...base, countries: [value] };
     case 'language': return { ...base, languages: [value] };
+    case 'studio': return { ...base, studios: [value] };
     case 'decade': { const d = parseInt(value, 10); return Number.isFinite(d) ? { ...base, decade: Math.floor(d / 10) * 10 } : null; }
     case 'rating': {
       const r = /^(\d{1,2})(?:-(\d{1,2}))?$/.exec(value);
@@ -109,6 +110,7 @@ export function toCoreQuery(q) {
     status: typed.status || q.status,
     sort: effectiveSort(q),
     genres: merge(q.genres, typed.genres), countries: merge(q.countries, typed.countries), languages: merge(q.languages, typed.languages),
+    studios: merge(q.studios, typed.studios),
     tags: merge(q.tags, typed.tags), autoTags: q.autoTags,
   };
   if (q.dir) out.dir = q.dir;
@@ -133,6 +135,7 @@ export function activeFilters(q, autoLabels = {}, feelLabels = {}) {
   if (q.decade != null) out.push({ id: 'decade', label: `${q.decade}s`, patch: { decade: null } });
   for (const c of q.countries) out.push({ id: 'c:' + c, label: c, patch: { countries: q.countries.filter(x => x !== c) } });
   for (const l of q.languages) out.push({ id: 'l:' + l, label: l, patch: { languages: q.languages.filter(x => x !== l) } });
+  for (const st of q.studios) out.push({ id: 's:' + st, label: st, patch: { studios: q.studios.filter(x => x !== st) } });
   for (const t of q.tags) out.push({ id: 't:' + t, label: `Tag: ${t}`, patch: { tags: q.tags.filter(x => x !== t) } });
   for (const a of q.autoTags) out.push({ id: 'a:' + a, label: autoLabels[a] || a.split(':').pop(), patch: { autoTags: q.autoTags.filter(x => x !== a) } });
   for (const f of q.feel) out.push({ id: 'f:' + f, label: `Feels ${feelLabels[f] || f}`, patch: { feel: q.feel.filter(x => x !== f) } });

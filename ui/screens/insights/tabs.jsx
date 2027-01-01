@@ -23,6 +23,7 @@ const starsText = v => `${v.toFixed(1)}★`;
 export const genreLink = r => filterHref('genre', r.name);
 export const countryLink = r => filterHref('country', r.name);
 export const languageLink = r => filterHref('language', r.name);
+export const studioLink = r => filterHref('studio', r.name);
 export const decadeLink = name => filterHref('decade', parseInt(name, 10));
 /** A runtime band (insights-more RUNTIME_BANDS: a band holds runtimes up to its limit) as the Library's Length range. */
 const LENGTH_RANGES = { 'Under 90 min': '-90', '90 min to 2 hours': '91-120', '2 to 2½ hours': '121-150', 'Over 2½ hours': '151-' };
@@ -239,10 +240,11 @@ export function People({ d, lib }) {
   );
 }
 
-export function World({ d, library }) {
+export function World({ d, lib, library }) {
   const watched = d.totals.films;
   const english = d.topLanguages.find(l => /^english$/i.test(l.name));
   const countries = library ? tallyCountries(library.films).counts.size : 0;
+  const st = d.studios || { top: [], best: [], count: 0 };
   const abroad = d.topCountries.length && watched ? watched - (d.topCountries.find(c => /^(usa|united states)/i.test(c.name))?.count || 0) : 0;
   return (
     <div class="ins-grid">
@@ -261,6 +263,14 @@ export function World({ d, library }) {
       <Section title="Languages">
         {d.topLanguages.length ? <RankList rows={d.topLanguages} link={languageLink} /> : <Thin>Languages appear once film details have loaded.</Thin>}
       </Section>
+      <Section title="Your studios" hint={st.count ? `Two or more films watched, out of ${pluralN(st.count, 'studio')} in all. Click one to see its films.` : null}>
+        {st.top.length ? <RankList rows={st.top} link={studioLink} lib={lib} posters /> : <Thin>{st.count ? 'Watch two films from the same studio to see it here.' : 'Studios appear once film details have loaded.'}</Thin>}
+      </Section>
+      {st.best.length > 0 && (
+        <Section title="Studios you rate highest" hint="By your average rating, three rated films or more.">
+          <RankList rows={st.best} link={studioLink} lib={lib} posters />
+        </Section>
+      )}
     </div>
   );
 }

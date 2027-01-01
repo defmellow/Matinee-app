@@ -3,13 +3,15 @@
 
 /** The five feeling colours (matte: red, yellow, green, blue, purple) and their word lists, from the design. One source for the Map, the film page and the rest of the app. A film's colour blends them in Lab.
  * 20 Nov (check that plain dramas fit the key): blue holds serious, moving and thoughtful films, not only sad ones; "epic" and "immersive"
- * are about scale and craft, not a feeling, so they colour nothing; "intense" and "raw" are tense, not thrilling; thoughtful is not strange. */
+ * are about scale and craft, not a feeling, so they colour nothing; "intense" and "raw" are tense, not thrilling; thoughtful is not strange.
+ * 24 Nov: look and pace words (shadowy, colourful, painterly, slow-paced) moved to WORD_ONLY: on their own they gave Seven Samurai
+ * red, Casablanca red and Calamity Jane yellow. "Stylish" stays green: it is the strongest real signal on action films (Baby Driver, John Wick). "Euphoric" is exhilarating in reviews (Mad Max, Interstellar), so green. */
 export const FAMILIES = {
-  red: { c: '#ec9481', w: 'tense eerie foreboding anxious angry bleak claustrophobic oppressive gloomy uneasy dark cold terrifying disturbing brutal shocking unsettling chilling harrowing gritty shadowy unflinching cynical relentless intense raw provocative' },
-  yellow: { c: '#e9c77f', w: 'heartwarming joyful hopeful euphoric carefree cosy charming hilarious uplifting life-affirming silly whimsical playful quirky dry-wit satirical absurd irreverent camp bawdy deadpan colourful sentimental darkly-comic ironic biting mocking' },
-  green: { c: '#95d0a2', w: 'thrilling breakneck frenetic chaotic stylish restless tightly-paced' },
-  blue: { c: '#94b6e2', w: 'sad lonely melancholic gentle tender nostalgic yearning despairing bittersweet serene moving devastating profound haunting cathartic gut-punching understated earnest intimate nuanced poetic meditative slow-paced true-to-life romantic sensual thought-provoking intellectual melodramatic' },
-  purple: { c: '#bea6e8', w: 'weird wondrous mysterious surreal dreamlike hypnotic mind-bending painterly' },
+  red: { c: '#ec9481', w: 'tense eerie foreboding anxious angry bleak claustrophobic oppressive gloomy uneasy dark cold terrifying disturbing brutal shocking unsettling chilling harrowing gritty unflinching cynical relentless intense raw provocative' },
+  yellow: { c: '#e9c77f', w: 'heartwarming joyful hopeful carefree cosy charming hilarious uplifting life-affirming silly whimsical playful quirky dry-wit satirical absurd irreverent camp bawdy deadpan sentimental darkly-comic ironic biting mocking' },
+  green: { c: '#95d0a2', w: 'thrilling breakneck frenetic chaotic stylish restless tightly-paced euphoric' },
+  blue: { c: '#94b6e2', w: 'sad lonely melancholic gentle tender nostalgic yearning despairing bittersweet serene moving devastating profound haunting cathartic gut-punching understated earnest intimate nuanced poetic meditative true-to-life romantic sensual thought-provoking intellectual melodramatic' },
+  purple: { c: '#bea6e8', w: 'weird wondrous mysterious surreal dreamlike hypnotic mind-bending' },
 };
 export const NEUTRAL = '#b8aaa0';
 /** How the app names each colour and what it stands for (the Map's key and the colour tips use these exact words), in palette order. */
@@ -26,11 +28,11 @@ export const familyOf = word => FAMILY_OF.get(slug(word)) || null;
  * say little about how a film feels on their own, so letting them into familyWeights would move the whole-film colours the user finds
  * accurate (20 Nov: Epic and Immersive in green coloured 107 films green). */
 export const WORD_ONLY = {
-  red: 'moody',
-  yellow: 'lush sun-drenched rewatchable',
+  red: 'moody shadowy',
+  yellow: 'lush sun-drenched rewatchable colourful',
   green: 'epic propulsive neon-lit polished fluidly-shot',
-  blue: 'solemn slow-burn languid unhurried glacial measured drags episodic minimalist dialogue-driven rain-soaked superbly-acted',
-  purple: 'atmospheric immersive visually-striking sound-led',
+  blue: 'solemn slow-burn languid unhurried glacial measured drags episodic minimalist dialogue-driven rain-soaked superbly-acted slow-paced',
+  purple: 'atmospheric immersive visually-striking sound-led painterly',
 };
 const WORD_FAMILY = new Map();
 for (const [f, w] of Object.entries(WORD_ONLY)) for (const x of w.split(' ')) WORD_FAMILY.set(x, f);
@@ -87,14 +89,36 @@ function labToHex([L, a, b]) {
 const FAMILY_LAB = Object.fromEntries(Object.entries(FAMILIES).map(([k, v]) => [k, hexToLab(v.c)]));
 const NEUTRAL_LAB = hexToLab(NEUTRAL);
 
-/** How much of each feeling family a film has, from its descriptors [{ id, label, facet, score, fragile }]. */
+/** Satire and dark comedy: funny on a light film, but on a dark one the joke is part of the darkness (a brutal satire is not warm). */
+const SHARP = new Set(['satirical', 'ironic', 'biting', 'mocking', 'darkly-comic']);
+/** How strongly the stronger of dark (red) and warm-or-funny (yellow) feelings cancels the weaker: a film that is mostly one is coloured as that one. */
+export const COUNTER = 0.5;
+const SHARP_CUSHION = 0.3;
+
+/**
+ * How much of each feeling family a film has, from its descriptors [{ id, label, facet, score, fragile }].
+ * Feelings that pull against each other are weighed together (24 Nov: Fight Club, brutal and satirical, came out yellow, "warm or funny"):
+ * dark (red) and warm-or-funny (yellow) words are weighed first and the weaker loses COUNTER of the stronger, so the side the film leans to
+ * wins clearly; satire and dark comedy then count as yellow only in the share the warm/funny side has left (Happiness: disturbing and darkly comic).
+ */
 export function familyWeights(descriptors = []) {
   const w = { red: 0, yellow: 0, green: 0, blue: 0, purple: 0 };
+  let sharp = 0;
   for (const d of descriptors) {
     if (!d || d.fragile || d.facet === 'theme' || !(d.score >= 0.15)) continue;
     const f = familyOf(d.label) || familyOf(d.id);
-    if (f) w[f] += d.score;
+    if (!f) continue;
+    if (f === 'yellow' && (SHARP.has(slug(d.label)) || SHARP.has(slug(d.id)))) sharp += d.score;
+    else w[f] += d.score;
   }
+  // dark against warm-or-funny is decided on the plain words first (satire takes neither side): the weaker loses COUNTER of the
+  // stronger, and the stronger keeps all of its own, so a third colour never wins by default
+  if (w.red >= w.yellow) w.yellow = Math.max(0, w.yellow - COUNTER * w.red);
+  else w.red = Math.max(0, w.red - COUNTER * w.yellow);
+  // then satire follows the winner: funny in the share the film's warm/funny side has left against its dark side. The rest is dropped,
+  // not made dark (a dark satire is still a satire, just not a warm one). A cushion on each side keeps a little unease from deciding it.
+  const light = w.red > 0 ? (w.yellow + SHARP_CUSHION) / (w.red + w.yellow + 2 * SHARP_CUSHION) : 1; // nothing dark: satire is funny
+  w.yellow += sharp * light;
   return w;
 }
 

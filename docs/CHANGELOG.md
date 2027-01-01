@@ -3,6 +3,16 @@
 Newest first. Plain language; what you'd notice.
 The TOP section is published as the release notes (and shown in Settings → Updates) by the next build. After a build, retitle it with its version and date, then start a new "## Next build" section above it.
 
+## v1.3 — 2 Jan 2027
+- Studios are clickable on film pages and open your films from that studio. The Library's filters have a Studios group, and you can type `studio:a24` in the search box. Different spellings of one studio ("Warner Bros." and "Warner Bros. Pictures") count as one.
+- Insights → World shows your most watched studios and the studios you rate highest.
+- Feel colours weigh opposite feelings against each other. A brutal satire like Fight Club is now red (tense or dark), not yellow (warm or funny).
+- A film's colour now comes from its own feelings. Its closest films only fill in when little has been written about it, so Parasite is no longer yellow because comedies sit near it.
+- Words about a film's look or pace (shadowy, colourful, painterly, slow-paced) no longer set its colour. Casablanca is blue now, not red.
+- Watchlist tag suggestions now open in Matinee's own list instead of the browser's plain one.
+- Fixed: the Map now shows who directed a film when you click it, and in the list when you pick a feeling.
+- Fixed: the big year in Year in review lines up with the text under it. Both arrows now sit to its right.
+
 ## v1.2 — 24 Nov 2026
 - Fixed: the Apple Silicon Mac download contained the Intel version.
 - Genres, people, countries, years and ratings in Insights and Year in review now open the Library when clicked.

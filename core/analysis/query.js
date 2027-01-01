@@ -1,6 +1,7 @@
 // The library filter / sort engine. Pure functions over library summaries (see the shape in the brief).
 import { autoTagIds, canonicalCountry, foldSearch } from './tags.js';
 import { yourTake } from './scores.js';
+import { studioKey, countStudios } from './studios.js';
 
 /**
  * Query object (every field optional; missing means "no filter"):
@@ -10,6 +11,7 @@ import { yourTake } from './scores.js';
  *   scoreMin/Max    Matinee score (0–100)
  *   yearMin/Max, runtimeMin/Max (minutes; films with no runtime never pass a runtime filter)
  *   genres, countries, languages   a film passes when it has ANY of them      // DECISION: any-of (not all-of)
+ *   studios         studio names (any spelling: matched by studioKey), a film passes when it has ANY of them
  *   tags            personal tags, ALL must match
  *   autoTags        automatic tag ids, ALL must match
  *   people          person ids or exact names, a film passes when it has ANY of them (directors or cast)
@@ -81,6 +83,7 @@ function buildFilters(q) {
   anyOf(arr(q.genres), s => s.genres, foldSearch);
   anyOf(arr(q.countries), s => s.countries, c => canonicalCountry(c)?.id);
   anyOf(arr(q.languages), s => s.languages, foldSearch);
+  anyOf(arr(q.studios), s => s.studios, studioKey);
 
   const tags = arr(q.tags).map(foldSearch).filter(Boolean);
   if (tags.length) add(s => { const mine = new Set((s.user?.tags || []).map(foldSearch)); return tags.every(t => mine.has(t)); });
@@ -228,6 +231,7 @@ export function facets(summaries) {
     genres: countBy(list, s => s.genres, foldSearch),
     countries: countBy(list, s => s.countries, c => canonicalCountry(c)?.id),
     languages: countBy(list, s => s.languages, foldSearch),
+    studios: countStudios(list),
     decades: [...decades].sort((a, b) => a[0] - b[0]).map(([d, count]) => ({ name: `${d}s`, count, yearMin: d, yearMax: d + 9 })),
     tags: countBy(list, s => s.user?.tags, foldSearch),
     people: [...people.values()].sort((a, b) => b.count - a.count || String(a.name).localeCompare(String(b.name))).slice(0, 50),
@@ -272,7 +276,7 @@ function parseStars(v) {
 const OPERATORS = {
   dir: 'directors', director: 'directors', directed: 'directors',
   year: 'year', rated: 'rated', rating: 'rated', score: 'score', runtime: 'runtime',
-  genre: 'genres', tag: 'tags', country: 'countries', language: 'languages', lang: 'languages',
+  genre: 'genres', tag: 'tags', country: 'countries', language: 'languages', lang: 'languages', studio: 'studios',
   is: 'status',
 };
 const STATUSES = new Set(['watched', 'watchlist', 'listed', 'unwatched', 'liked', 'unrated', 'rewatched']);
@@ -288,7 +292,7 @@ function applyRange(out, minKey, maxKey, r, { lo = -Infinity, hi = Infinity } = 
  * Pull search-box operators out of typed text. Returns { text, ...query fields }, ready to merge into a query.
  *   dir:wenders  dir:"wim wenders"      year:1984  year:1980-1989  year:1980s  year:>=1990
  *   rated:>=8 (1–10)  rated:7-9  ★4+  ★★★½      score:>=80
- *   genre:drama  tag:comfort  country:japan  language:korean  runtime:<100  runtime:>=150  is:watchlist
+ *   genre:drama  tag:comfort  country:japan  language:korean  studio:a24  studio:"warner bros"  runtime:<100  runtime:>=150  is:watchlist
  * Anything not recognised (unknown operator, bad value) stays in `text`. Repeated list operators accumulate.
  */
 export function parseQueryText(str) {
@@ -308,7 +312,7 @@ export function parseQueryText(str) {
       const value = m[2].replace(/^"|"$/g, '').trim();
       if (value) {
         switch (op) {
-          case 'directors': case 'genres': case 'tags': case 'countries': case 'languages':
+          case 'directors': case 'genres': case 'tags': case 'countries': case 'languages': case 'studios':
             push(op, value); ok = true; break;
           case 'year': {
             const decade = /^(\d{4})s$/.exec(value);

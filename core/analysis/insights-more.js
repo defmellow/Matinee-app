@@ -6,6 +6,7 @@
 import { foldSearch } from './tags.js';
 import { localDay } from '../util/localday.js';
 import { linkPart, personPart, partsText } from './text-parts.js';
+import { studioKey, bestName } from './studios.js';
 
 const round1 = x => Math.round(x * 10) / 10;
 const round2 = x => Math.round(x * 100) / 100;
@@ -160,6 +161,24 @@ export function moreInsights({ summaries = [], entries = [], today, perMonth = 0
       // the user's favourites of the year, for the little stack of posters on the year's tile
       top: [...y.rated.entries()].sort((a, b) => b[1] - a[1] || (byKey.get(b[0])?.score ?? 0) - (byKey.get(a[0])?.score ?? 0) || String(a[0]).localeCompare(String(b[0]))).slice(0, 5).map(([k]) => k) }));
 
+  // ----- studios: one row per studio however its name is spelt (studios.js), shown under the spelling most films use
+  const studioNames = new Map();
+  for (const s of watched) for (const n of s.studios || []) {
+    const k = studioKey(n);
+    if (!k) continue;
+    const m = studioNames.get(k) || new Map();
+    m.set(n, (m.get(n) || 0) + 1);
+    studioNames.set(k, m);
+  }
+  const studioRows = groupFilms(watched, s => (s.studios || []).map(n => ({ key: studioKey(n), name: n })), mean)
+    .map(r => ({ ...r, name: bestName(studioNames.get(studioKey(r.name))) || r.name }))
+    .filter(r => r.count >= 2);
+  const studios = {
+    top: top([...studioRows].sort(byCount), 12),
+    best: top(studioRows.filter(r => r.rated >= 3).sort((a, b) => b.averageRating - a.averageRating || byCount(a, b)), 8),
+    count: studioNames.size,
+  };
+
   // ----- people beyond directors and actors
   const crewRows = role => top(groupFilms(watched, s => ((s.people && s.people[role]) || []).map(p => ({ key: personKey(p), name: p?.name, id: p?.id })), mean).filter(r => r.count >= 2).sort(byCount), 8);
   const directorRows = groupFilms(watched, s => (s.directors || []).map(p => ({ key: personKey(p), name: p?.name, id: p?.id })), mean).filter(r => r.count >= 2);
@@ -243,7 +262,7 @@ export function moreInsights({ summaries = [], entries = [], today, perMonth = 0
   return {
     mean: mean != null ? round2(mean) : null,
     genres, genreLean, decades, medianYear: yearsSeen.length ? Math.round(median(yearsSeen)) : null,
-    runtime, age, ratingsByYear, pace, years, people, rewatched, records, watchlist, glance, glanceParts,
+    runtime, age, ratingsByYear, pace, years, people, studios, rewatched, records, watchlist, glance, glanceParts,
     liked: { count: watched.filter(s => s.user?.liked).length, share: watched.length ? Math.round((100 * watched.filter(s => s.user?.liked).length) / watched.length) : 0 },
   };
 }

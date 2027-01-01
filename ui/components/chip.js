@@ -5,7 +5,7 @@ import { href } from '../router.js';
 export const chipTag = ({ href: to } = {}) => (to ? 'a' : 'button');
 
 /**
- * Link to the Library filtered by one thing. kind: tag | auto | genre | country | language | decade | status | rating | runtime | text.
+ * Link to the Library filtered by one thing. kind: tag | auto | genre | country | language | studio | decade | status | rating | runtime | text.
  * Library reads these in library/model.js queryFromParam: filterHref('genre', 'Drama') -> #/library/genre%3ADrama.
  * 'text' puts the value in the search box, so filterHref('text', 'year:1984') and filterHref('text', 'language:korean') work.
  * 'rating' takes your rating on the 1–10 half-star scale, or a range: filterHref('rating', 8), filterHref('rating', '7-8').

@@ -20,6 +20,9 @@
 .film-cert { padding: 0 6px; border-radius: var(--radius-s); background: var(--raised); font-size: var(--step--1); font-weight: 600; cursor: default; }
 .film-link { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
 .film-link:hover { color: var(--text); border-color: var(--accent); }
+/* "and 3 more" after a list of links: quiet text that reads as part of the sentence */
+.film-more-link { padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; }
+.film-more-link:hover { color: var(--text); }
 .film-meta .film-link { color: var(--text); }
 .film-scores { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); margin-top: var(--space-2); }
 .film-score-main { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -59,6 +62,11 @@
 /* tags */
 .film-tags { align-items: center; }
 .film-tag-input { min-height: 28px; width: 160px; border-radius: 999px; font-size: var(--step--1); }
+/* Your other tags, offered under the tag box: a flat card like the rest of the app (no shadow). */
+.film-tag-box { position: relative; display: inline-flex; }
+.film-tag-list { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-s); }
+.film-tag-list li { padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: var(--step--1); overflow-wrap: anywhere; }
+.film-tag-list li[data-active="true"] { background: var(--line); }
 .film-hint { font-size: var(--step--1); }
 .film-note { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
 .film-note textarea { min-height: 110px; }

@@ -22,6 +22,7 @@ import './map.css';
 const FEELING_FACETS = new Set(['mood', 'tone', 'craft', 'impact']);
 const SHOWN = 8, ASKED = 24;
 const LOOSE_COLOUR = '#b8aaa0'; // films with nothing to go on yet (core/analysis/feel-map.js NEUTRAL)
+const directorsOf = f => (f.directors || []).map(p => p.name).join(', ');
 const reducedMotion = lessMotion; // the Settings switch, or the computer asking for fewer animations
 
 /** The two strongest feelings of a profile, as plain words ("terrifying and eerie"). */
@@ -329,7 +330,7 @@ export default function MapScreen() {
                   <a class="map-pick-poster" href={href('film', picked)} title="Open film"><Poster film={pickedFilm} eager /></a>
                   <div class="map-pick-text">
                     <h2>{pickedFilm.title}</h2>
-                    <p class="muted num">{[pickedFilm.year, pickedFilm.director].filter(Boolean).join(' · ')}</p>
+                    <p class="muted num">{[pickedFilm.year, directorsOf(pickedFilm)].filter(Boolean).join(' · ')}</p>
                     {pickedFilm.user && pickedFilm.user.rating != null ? <p class="muted">You gave it <Stars rating={pickedFilm.user.rating} size="14px" /></p> : <p class="faint">{pickedFilm.user && pickedFilm.user.watched ? 'Not rated' : 'On your watchlist'}</p>}
                     <a class="btn btn-primary btn-small" href={href('film', picked)}>Open film</a>
                   </div>
@@ -373,7 +374,7 @@ export default function MapScreen() {
                           {(showAllLit ? lives.top : lives.top.slice(0, SHOWN)).map(([key]) => { const f = lib.get(key); return f ? (
                             <li key={key}><button type="button" onClick={() => setPicked(key)} title={`Go to ${f.title} on the map`}>
                               <span class="map-near-poster"><Poster film={f} /></span>
-                              <span class="map-near-text"><span class="map-near-title">{f.title}{f.user && !f.user.watched ? <span class="faint"> · watchlist</span> : null}</span><span class="muted map-near-why">{[f.year, f.director].filter(Boolean).join(' · ')}{f.user && f.user.rating != null ? <> · <Stars rating={f.user.rating} size="12px" /></> : null}</span></span>
+                              <span class="map-near-text"><span class="map-near-title">{f.title}{f.user && !f.user.watched ? <span class="faint"> · watchlist</span> : null}</span><span class="muted map-near-why">{[f.year, directorsOf(f)].filter(Boolean).join(' · ')}{f.user && f.user.rating != null ? <> · <Stars rating={f.user.rating} size="12px" /></> : null}</span></span>
                             </button></li>) : null; })}
                         </ul>
                         {!showAllLit && lives.top.length > SHOWN && <button type="button" class="btn-link" onClick={() => setShowAllLit(true)}>Show all {lives.top.length}</button>}

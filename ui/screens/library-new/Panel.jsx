@@ -146,7 +146,7 @@ function Found({ u, groups, text, onDone, words = true, scoped = null, onWiden }
   );
 }
 
-const FIND_HINT = { [TAB_FEEL]: 'Find a feeling', [TAB_ABOUT]: 'Find a theme, subject or place', [TAB_FILM]: 'Find a genre, country, language or tag' };
+const FIND_HINT = { [TAB_FEEL]: 'Find a feeling', [TAB_ABOUT]: 'Find a theme, subject or place', [TAB_FILM]: 'Find a genre, country, studio or tag' };
 const TAB_NAME = Object.fromEntries(TABS.map(([id, label]) => [id, label]));
 
 /** The panel. `groups`: feelGroups + filmGroups; `counts`: pickedCounts. */
